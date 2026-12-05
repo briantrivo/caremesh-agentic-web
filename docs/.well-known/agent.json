@@ -1,0 +1,20 @@
+{
+  "name": "CareMesh Community Clinic — Open Agentic Website",
+  "description": "Conforming Open Agentic Web (MVP Profile 0.3) clinical navigation & booking mesh with cross-site CareMesh Community Pharmacy collaboration, BYOK inference, CRUSE UI, and sly_data PII isolation.",
+  "url": "https://briantrivo.github.io/caremesh-agentic-web/",
+  "version": "1.0.0",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "openAgenticWebMvp": "0.3",
+    "byokInference": true,
+    "cruseUi": true,
+    "slyDataRedaction": true
+  },
+  "skills": [
+    { "id": "search_providers", "name": "Search Clinicians by Specialty, Language & Accessibility" },
+    { "id": "estimate_visit_cost", "name": "Sliding-Scale & Self-Pay Visit Cost Estimator" },
+    { "id": "book_appointment", "name": "Consent-Gated Irreversible Appointment Booking" },
+    { "id": "peer_pharmacy_lookup", "name": "Cross-Site Consented Peer Pharmacy Stock & Price Check" }
+  ]
+}

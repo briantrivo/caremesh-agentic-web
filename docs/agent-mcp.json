@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "caremesh_clinic",
+  "front_man": "clinic_concierge",
+  "available": false,
+  "reason": "Pure static bundle; visitor browser runs OawRuntime directly using visitor's chosen LLM router and keys."
+}

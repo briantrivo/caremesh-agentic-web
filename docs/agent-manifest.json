@@ -1,0 +1,104 @@
+{
+  "spec_profile": "worldwide-agentic-web-mvp/0.3",
+  "brand": "CareMesh Community Clinic & Navigation Portal",
+  "networks": [
+    {
+      "name": "caremesh_clinic",
+      "front_man": "clinic_concierge",
+      "hocon": "./caremesh_clinic.network.json",
+      "hocon_source": "./caremesh_clinic.hocon",
+      "description": "Find clinicians by specialty, language or wheelchair access, estimate sliding-scale visit costs, book or cancel appointments safely, and query CareMesh Community Pharmacy across origins.",
+      "tags": [
+        "healthcare-navigation",
+        "agentified-website",
+        "open-agentic-web",
+        "mvp-0.3"
+      ],
+      "sample_queries": [
+        "Which primary care doctor speaks Vietnamese and has step-free access?",
+        "Compare visit costs with vs without sliding-scale discount for Pediatric Consult and draw a chart",
+        "Book an appointment with Dr. Maya Patel on 2026-12-10 at 10:00 AM for routine checkup",
+        "Check if CareMesh Pharmacy has generic Amoxicillin 500mg in stock and how much it costs",
+        "Look up appointment CM-4821 under last name Tran"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1",
+    "zero_key_fallback": true,
+    "supported_providers": [
+      "mozilla-otari",
+      "openai",
+      "openrouter",
+      "local-deterministic"
+    ]
+  },
+  "allowed_peers": [
+    "https://briantrivo.github.io",
+    "http://127.0.0.1:8795",
+    "http://localhost:8795"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "redact_sly_data": true,
+    "max_preview_chars": 140,
+    "note": "Calls only peer origins listed in allowed_peers after explicit visitor consent, stripping all sly_data/PII."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "caremesh_clinic",
+    "front_man": "clinic_concierge",
+    "available": false,
+    "reason": "Pure static GitHub Pages bundle executing natively in the visitor browser via OawRuntime."
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "caremesh_clinic",
+        "front_man": "clinic_concierge",
+        "aliases": [
+          "caremesh_clinic",
+          "clinic_concierge"
+        ],
+        "url": "caremesh_clinic"
+      }
+    ],
+    "imports": [
+      {
+        "name": "caremesh_pharmacy",
+        "manifest": "./pharmacy/agent-manifest.json",
+        "network_url": "./pharmacy/caremesh_pharmacy.network.json"
+      }
+    ],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_clinic_state",
+      "get_clinic_policies",
+      "search_providers",
+      "estimate_visit_cost",
+      "prefill_appointment_form",
+      "look_up_appointment",
+      "book_appointment",
+      "cancel_appointment"
+    ]
+  }
+}

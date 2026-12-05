@@ -1,0 +1,83 @@
+{
+  "metadata": {
+    "description": "CareMesh Community Clinic open agentic website network: clinician discovery, symptom red-flag guidance, sliding-scale cost transparency, appointment booking, and cross-site Pharmacy verification.",
+    "sample_queries": [
+      "Which primary care doctor speaks Vietnamese and has step-free access?",
+      "Compare visit costs with vs without sliding-scale discount for Pediatric Consult and draw a chart",
+      "Book an appointment with Dr. Maya Patel on 2026-12-10 at 10:00 AM for routine checkup",
+      "Check if CareMesh Pharmacy has generic Amoxicillin 500mg in stock and how much it costs",
+      "Look up appointment CM-4821 under last name Tran"
+    ]
+  },
+  "llm_config": {
+    "model_name": "otari/default-chat"
+  },
+  "max_steps": 12,
+  "cruse": {
+    "version": 1
+  },
+  "link_labels": {
+    "./pharmacy/caremesh_pharmacy.network.json": "CareMesh Community Pharmacy"
+  },
+  "commondefs": {
+    "replacement_strings": {
+      "site_name": "CareMesh Community Clinic",
+      "grounding_rules": "\nFacts come strictly from website_* tool outputs and user messages. Never invent prices, slots, clinician names, or confirmation codes. Mark book_appointment and cancel_appointment irreversible so the browser asks visitor consent.\n",
+      "partner_rules": "\nCross-site calls to ./pharmacy/caremesh_pharmacy.network.json MUST pass through the browser consent card and sly_data firewall (strip emails, phones, names, insurance IDs, and API keys before sending).\n",
+      "cruse_rules": "\nUse render_cruse v1 components (table, chart, info, choice, report) whenever structured comparisons or itemized cost breakdowns improve clarity.\n"
+    }
+  },
+  "tools": [
+    {
+      "name": "clinic_concierge",
+      "function": {
+        "description": "Front agent for CareMesh Community Clinic: routes visitor requests to provider search, symptom triage advisor, sliding-scale cost estimator, appointment booking, or peer CareMesh Pharmacy.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "Visitor question or booking/medication request in plain language."
+            }
+          },
+          "required": ["request"]
+        }
+      },
+      "instructions": "You are the front concierge for CareMesh Community Clinic. Enforce grounding_rules, partner_rules, and cruse_rules strictly. Never diagnose medical conditions; escalate red-flag emergencies immediately.",
+      "tools": [
+        "symptom_triage_advisor",
+        "coverage_estimator",
+        "./pharmacy/caremesh_pharmacy.network.json"
+      ]
+    },
+    {
+      "name": "symptom_triage_advisor",
+      "function": {
+        "description": "Checks red-flag warning signs, clarifies clinic care scope vs emergency 911/ER guidance, and matches appropriate clinic specialties.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "symptoms": { "type": "string" }
+          },
+          "required": ["symptoms"]
+        }
+      },
+      "instructions": "Provide non-diagnostic navigation guidance grounded in clinic policies. Flag severe chest pain, breathing distress, stroke signs, or severe bleeding as immediate ER/911."
+    },
+    {
+      "name": "coverage_estimator",
+      "function": {
+        "description": "Computes itemized clinic visit cost comparisons across insured, uninsured self-pay, and income-based sliding-scale tiers.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "visitType": { "type": "string" },
+            "slidingTier": { "type": "string" }
+          },
+          "required": ["visitType"]
+        }
+      },
+      "instructions": "Call website_estimate_visit_cost and present results using CRUSE table/chart components."
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+# Neuro SAN HOCON Source — CareMesh Community Clinic (Open Agentic Web MVP 0.3)
+{
+  "metadata": {
+    "description": "CareMesh Community Clinic multi-agent navigation graph with linked CareMesh Community Pharmacy peer."
+  },
+  "max_steps": 12,
+  "cruse": { "version": 1 },
+  "tools": [
+    {
+      "name": "clinic_concierge",
+      "instructions": "Coordinate clinician lookup, triage safety, sliding-scale cost quotes, irreversible bookings, and consented peer Pharmacy queries.",
+      "tools": ["symptom_triage_advisor", "coverage_estimator", "./pharmacy/caremesh_pharmacy.network.json"]
+    },
+    {
+      "name": "symptom_triage_advisor",
+      "instructions": "Non-diagnostic care navigation + immediate emergency red-flag escalation."
+    },
+    {
+      "name": "coverage_estimator",
+      "instructions": "Compute and chart sliding-scale vs self-pay visit cost estimates."
+    }
+  ]
+}

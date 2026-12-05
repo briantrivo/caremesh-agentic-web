@@ -1,0 +1,21 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "caremesh_clinic",
+      "front_man": "clinic_concierge",
+      "aliases": ["caremesh_clinic", "clinic_concierge"],
+      "url": "caremesh_clinic"
+    }
+  ],
+  "imports": [
+    {
+      "network": "caremesh_pharmacy",
+      "front_man": "pharmacy_pharmacist",
+      "url": "./pharmacy/caremesh_pharmacy.network.json"
+    }
+  ],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

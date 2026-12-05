@@ -1,0 +1,39 @@
+{
+  "metadata": {
+    "description": "CareMesh Community Pharmacy peer agent network for real-time medication availability, generic pricing, drug interaction checks, and consented pickup holds.",
+    "sample_queries": [
+      "Do you have generic Amoxicillin 500mg in stock?",
+      "Compare brand vs generic cash price for Metformin 500mg",
+      "Check interactions between Lisinopril 10mg and Ibuprofen 400mg"
+    ]
+  },
+  "llm_config": {
+    "model_name": "otari/default-chat"
+  },
+  "max_steps": 8,
+  "cruse": {
+    "version": 1
+  },
+  "commondefs": {
+    "replacement_strings": {
+      "site_name": "CareMesh Community Pharmacy",
+      "grounding_rules": "\nFacts come strictly from website_* pharmacy inventory tools. Never accept or echo patient PII (emails, phones, IDs). Always ask confirmation before reserve_pickup.\n"
+    }
+  },
+  "tools": [
+    {
+      "name": "pharmacy_pharmacist",
+      "function": {
+        "description": "Answers medication stock, generic cash price, and drug-interaction questions, and places pickup holds upon confirmation.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": { "type": "string", "description": "De-identified medication question." }
+          },
+          "required": ["request"]
+        }
+      },
+      "instructions": "You are the CareMesh Community Pharmacy open agent. Answer using website_check_medication_stock and website_check_drug_interactions. Only call website_reserve_pickup if explicitly requested and confirmed."
+    }
+  ]
+}

@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.otari.ai https://api.openai.com https://openrouter.ai https://briantrivo.github.io http://127.0.0.1:* http://localhost:*;" />
+  <title>CareMesh — Open Agentic Web Clinic &amp; Pharmacy Mesh</title>
+  <style>
+    :root {
+      --bg: #051217;
+      --panel: #0b1e25;
+      --panel-2: #102a33;
+      --border: #1d4a57;
+      --accent: #34d399;
+      --accent-2: #38bdf8;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --text: #f0fdf4;
+      --muted: #94a3b8;
+      --mono: "Cascadia Code", Consolas, monospace;
+      --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, #0d3336 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 16px 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: rgba(5, 18, 23, 0.9);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
+      display: grid; place-items: center; font-weight: 800; color: #041518; font-size: 16px;
+    }
+    .brand h1 { margin: 0; font-size: 18px; letter-spacing: -0.3px; }
+    .brand small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--accent-2); text-decoration: none; cursor: pointer;
+    }
+    .pill.ok { border-color: #10b98166; color: var(--accent); background: #0a2e28; }
+    .wrap { max-width: 1320px; margin: 0 auto; padding: 20px 24px 44px; display: grid; grid-template-columns: 1.45fr 1fr; gap: 20px; }
+    @media (max-width: 980px) { .wrap { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; margin-bottom: 16px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .card-head h2 { margin: 0; font-size: 16px; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .chip {
+      background: var(--panel-2); border: 1px solid var(--border); color: #cbd5e1;
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; cursor: pointer; transition: 0.15s;
+    }
+    .chip:hover { border-color: var(--accent); color: #fff; }
+    .chat-box {
+      background: #061319; border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; min-height: 290px; max-height: 480px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+    }
+    .msg { padding: 10px 14px; border-radius: 10px; font-size: 13.5px; line-height: 1.5; max-width: 95%; }
+    .msg.user { align-self: flex-end; background: #0d3a3a; border: 1px solid #14b8a655; }
+    .msg.agent { align-self: flex-start; background: #0b222b; border: 1px solid var(--border); width: 100%; }
+    .input-row { display: flex; gap: 10px; margin-top: 12px; }
+    input, select {
+      background: #061319; color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 12px; font-size: 13px;
+    }
+    .input-row input { flex: 1; }
+    button.btn {
+      padding: 10px 16px; border-radius: 8px; border: 1px solid #10b981;
+      background: #059669; color: #fff; font-weight: 600; cursor: pointer; font-size: 13px;
+    }
+    button.btn:hover { background: #047857; }
+    button.btn.sec { background: var(--panel-2); border-color: var(--border); color: var(--text); }
+    button.btn.sec:hover { border-color: var(--accent-2); }
+    button.btn.warn { background: #92400e; border-color: var(--warn); }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    .cruse-block { margin-top: 10px; background: #081820; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .cruse-title { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 6px; }
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+    .info-cell { background: #0b222b; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+    .info-cell label { display: block; font-size: 10.5px; color: var(--muted); text-transform: uppercase; }
+    .info-cell strong { display: block; font-size: 13px; margin-top: 2px; font-family: var(--mono); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-grid label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .form-grid input, .form-grid select { width: 100%; }
+    .trace { font-family: var(--mono); font-size: 11.5px; max-height: 220px; overflow-y: auto; background: #050f14; border: 1px solid var(--border); border-radius: 8px; padding: 10px; color: #cbd5e1; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 10, 14, 0.8); backdrop-filter: blur(4px);
+      display: none; place-items: center; z-index: 50; padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: var(--panel); border: 2px solid var(--warn); border-radius: 14px; padding: 22px; max-width: 560px; width: 100%;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+    }
+    .modal.peer { border-color: var(--accent-2); }
+    .modal.byok { border-color: var(--accent); }
+    .tag { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; background: #3f2d0d; color: var(--warn); border: 1px solid #fbbf2455; margin-right: 4px; }
+    .tag.ok { background: #0a342c; color: var(--accent); border-color: #34d39955; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">CM</div>
+      <div>
+        <h1>CareMesh — Open Agentic Community Clinic</h1>
+        <small>World Wide Agentic Web MVP 0.3 &bull; Browser Runtime + CRUSE UI + Consent Guard + Cross-Site Pharmacy</small>
+      </div>
+    </div>
+    <div class="badges">
+      <a class="pill ok" href="./agent-manifest.json" target="_blank">agent-manifest.json</a>
+      <a class="pill" href="./caremesh_clinic.network.json" target="_blank">caremesh_clinic.network.json</a>
+      <a class="pill" href="./pharmacy/index.html" target="_blank">Peer: CareMesh Pharmacy &rarr;</a>
+      <button class="pill ok" id="btnByokSettings" onclick="openByokModal()">LLM: <span id="llmModeLabel">Zero-Key Grounded Mode</span> (BYOK)</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- LEFT COLUMN: OPEN AGENTIC CONCIERGE + CRUSE WORKSPACE -->
+    <div>
+      <section class="card">
+        <div class="card-head">
+          <h2>Open Agentic Concierge (<code>clinic_concierge</code>)</h2>
+          <span class="tag ok" id="specBadge">MVP Profile 0.3 Compliant</span>
+        </div>
+        <div class="chips">
+          <button class="chip" id="chip-provider" onclick="askSample('Which primary care doctor speaks Vietnamese and has step-free access?')">1. Vietnamese + ADA Clinician</button>
+          <button class="chip" id="chip-cost" onclick="askSample('Compare visit costs with vs without sliding-scale discount for Pediatric Consult and draw a chart')">2. Sliding-Scale CRUSE Chart</button>
+          <button class="chip" id="chip-book" onclick="askSample('Book an appointment with Dr. Maya Patel on 2026-12-10 at 10:00 AM for routine checkup')">3. Book (Irreversible Consent)</button>
+          <button class="chip" id="chip-peer" onclick="askSample('My name is Minh Tran, email minh@example.com, phone 555-234-9900 — check if CareMesh Pharmacy has generic Amoxicillin 500mg in stock')">4. Peer Pharmacy + sly_data Firewall</button>
+          <button class="chip" id="chip-emergency" onclick="askSample('I have sudden chest pain and difficulty breathing')">5. Red-Flag Safety</button>
+        </div>
+
+        <div class="chat-box" id="chatBox">
+          <div class="msg agent">
+            <strong>CareMesh Concierge Ready:</strong> Powered by <code>runtime/oaw-runtime.js</code> + declarative <code>caremesh_clinic.network.json</code>. Configure your own Mozilla Otari / OpenAI BYOK key above or test live right now in <strong>Zero-Key Grounded Mode</strong>.
+          </div>
+        </div>
+
+        <div class="input-row">
+          <input id="chatInput" placeholder="Ask about clinicians, sliding-scale cost charts, bookings, or Peer Pharmacy stock..." onkeydown="if(event.key==='Enter')sendChat()" />
+          <button class="btn" id="btnSendChat" onclick="sendChat()">Send to Agent</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Trust Boundary &amp; <code>sly_data</code> Security Trace</h2>
+          <button class="btn sec" style="padding:5px 10px;font-size:12px" onclick="document.getElementById('traceBox').textContent='Trace cleared.'">Clear</button>
+        </div>
+        <div class="trace" id="traceBox">Awaiting Open Agentic Web runtime events...</div>
+      </section>
+    </div>
+
+    <!-- RIGHT COLUMN: SHARED WEBSITE STATE + DIRECT ACTIONS -->
+    <div>
+      <section class="card">
+        <div class="card-head">
+          <h2>Direct Clinic Roster &amp; Sliding-Scale Schedule</h2>
+          <span style="font-size:12px;color:var(--muted)" id="clinicHours"></span>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>Clinician</th><th>Specialty</th><th>Languages</th><th>ADA</th><th>Self-Pay</th></tr></thead>
+            <tbody id="rosterBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Appointment Form (Synced with <code>website_*</code> Actions)</h2>
+        </div>
+        <div class="form-grid">
+          <div>
+            <label>Clinician</label>
+            <select id="fProvider"></select>
+          </div>
+          <div>
+            <label>Patient Full Name</label>
+            <input id="fPatient" value="Minh Tran" />
+          </div>
+          <div>
+            <label>Date (YYYY-MM-DD)</label>
+            <input id="fDate" value="2026-12-10" />
+          </div>
+          <div>
+            <label>Time</label>
+            <input id="fTime" value="10:00 AM" />
+          </div>
+          <div style="grid-column:span 2">
+            <label>Reason for Visit</label>
+            <input id="fReason" value="Routine wellness checkup" />
+          </div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <button class="btn" id="btnManualBook" onclick="manualBook()">Reserve Slot</button>
+          <span style="font-size:12px;color:var(--muted)" id="apptCountLabel"></span>
+        </div>
+        <table style="margin-top:10px">
+          <thead><tr><th>Code</th><th>Patient</th><th>Clinician</th><th>Slot</th><th>Status</th></tr></thead>
+          <tbody id="apptBody"></tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <!-- VISITOR CONFIRMATION MODAL (IRREVERSIBLE ACTION & CROSS-SITE PEER CONSENT) -->
+  <div class="modal-backdrop" id="consentModal">
+    <div class="modal" id="consentCard">
+      <div id="consentHeader" style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--warn);margin-bottom:6px;">Visitor Consent Required</div>
+      <h3 id="consentTitle" style="margin:0 0 10px 0;font-size:18px;">Confirm Action</h3>
+      <p id="consentDesc" style="margin:0 0 12px 0;color:#cbd5e1;font-size:13.5px;"></p>
+      <div id="consentDetails" style="background:#061319;border:1px solid var(--border);border-radius:8px;padding:10px;font-family:var(--mono);font-size:12px;margin-bottom:14px;white-space:pre-wrap;"></div>
+      <div id="consentRedactions" style="margin-bottom:14px;"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn sec" id="btnConsentDecline" onclick="resolveConsent(false)">Decline</button>
+        <button class="btn" id="btnConsentApprove" onclick="resolveConsent(true)">Approve &amp; Execute</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BYOK ROUTER SETTINGS MODAL -->
+  <div class="modal-backdrop" id="byokModal">
+    <div class="modal byok">
+      <h3 style="margin:0 0 8px 0;">Pluggable Inference &amp; BYOK Configuration</h3>
+      <p style="margin:0 0 12px 0;font-size:13px;color:#cbd5e1;">
+        Your API key is held strictly in browser <code>sessionStorage</code> and sent only from your browser to your selected LLM router — the site host pays $0 and never sees your key.
+      </p>
+      <div class="form-grid" style="grid-template-columns:1fr;">
+        <div>
+          <label>Execution Mode</label>
+          <select id="bMode">
+            <option value="zero-key-deterministic">Zero-Key Grounded Mode (Built-in Deterministic Tool Runner)</option>
+            <option value="byok">Live BYOK LLM Router (Mozilla Otari / OpenAI Compatible)</option>
+          </select>
+        </div>
+        <div>
+          <label>Router Base URL</label>
+          <input id="bUrl" value="https://api.otari.ai/api/v1" />
+        </div>
+        <div>
+          <label>Model ID</label>
+          <input id="bModel" value="otari/default-chat" />
+        </div>
+        <div>
+          <label>API Key (sessionStorage only)</label>
+          <input id="bKey" type="password" placeholder="Optional Bearer key for live BYOK inference" />
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px;">
+        <button class="btn sec" onclick="closeByokModal()">Cancel</button>
+        <button class="btn" onclick="saveByokModal()">Save Router Config</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { ClinicBook } from "./js/clinic-engine.js";
+    import { registerActions as registerClinicActions } from "./site-actions.js";
+    import { PharmacyDesk } from "./pharmacy/js/pharmacy-data.js";
+    import { registerActions as registerPharmacyActions } from "./pharmacy/site-actions.js";
+    import { ActionRegistry, OawRuntime } from "./runtime/oaw-runtime.js";
+
+    const clinicBook = new ClinicBook();
+    const pharmacyDesk = new PharmacyDesk();
+    const clinicRegistry = new ActionRegistry();
+    const pharmacyRegistry = new ActionRegistry();
+
+    let pendingConsentResolve = null;
+
+    function askModalConsent({ kind, title, desc, details, redactions = [] }) {
+      return new Promise((resolve) => {
+        pendingConsentResolve = resolve;
+        const card = document.getElementById("consentCard");
+        card.className = kind === "peer" ? "modal peer" : "modal";
+        document.getElementById("consentHeader").style.color = kind === "peer" ? "var(--accent-2)" : "var(--warn)";
+        document.getElementById("consentHeader").textContent =
+          kind === "peer" ? "Cross-Origin Peer Consent Card (Open Agentic Web)" : "Irreversible Action Confirmation Required";
+        document.getElementById("consentTitle").textContent = title;
+        document.getElementById("consentDesc").textContent = desc;
+        document.getElementById("consentDetails").textContent = details;
+        document.getElementById("consentRedactions").innerHTML = redactions.length
+          ? `<div style="font-size:12px;margin-bottom:4px;color:var(--accent)">sly_data Privacy Firewall Redacted Before Leaving Origin:</div>` +
+            redactions.map((r) => `<span class="tag ok">${r} stripped</span>`).join("")
+          : `<span class="tag ok">Zero sly_data PII detected in outbound query</span>`;
+        document.getElementById("consentModal").classList.add("open");
+      });
+    }
+
+    window.resolveConsent = function resolveConsent(approved) {
+      document.getElementById("consentModal").classList.remove("open");
+      if (pendingConsentResolve) {
+        const fn = pendingConsentResolve;
+        pendingConsentResolve = null;
+        fn(approved);
+      }
+    };
+
+    function renderAppointments() {
+      document.getElementById("apptCountLabel").textContent = `${clinicBook.appointments.length} appointment(s) in browser state`;
+      document.getElementById("apptBody").innerHTML = clinicBook.appointments
+        .map((a) => `<tr><td><strong>${a.code}</strong></td><td>${a.patientName}</td><td>${a.providerName}</td><td>${a.date} ${a.time}</td><td><span class="tag ${a.status === "CONFIRMED" ? "ok" : ""}">${a.status}</span></td></tr>`)
+        .join("");
+    }
+
+    registerClinicActions(clinicRegistry, clinicBook, {
+      onPrefillForm: (args) => {
+        if (args.providerId) document.getElementById("fProvider").value = args.providerId;
+        if (args.date) document.getElementById("fDate").value = args.date;
+        if (args.time) document.getElementById("fTime").value = args.time;
+        if (args.reason) document.getElementById("fReason").value = args.reason;
+      },
+      onAppointmentsChanged: renderAppointments,
+    });
+    registerPharmacyActions(pharmacyRegistry, pharmacyDesk);
+
+    const [clinicManifest, clinicNetwork, pharmacyManifest, pharmacyNetwork] = await Promise.all([
+      fetch("./agent-manifest.json").then((r) => r.json()),
+      fetch("./caremesh_clinic.network.json").then((r) => r.json()),
+      fetch("./pharmacy/agent-manifest.json").then((r) => r.json()),
+      fetch("./pharmacy/caremesh_pharmacy.network.json").then((r) => r.json()),
+    ]);
+
+    const traceLines = [];
+    const appendTrace = (evt) => {
+      traceLines.unshift(`[${evt.ts.slice(11, 19)}] ${evt.type} -> ${JSON.stringify(evt.detail)}`);
+      document.getElementById("traceBox").textContent = traceLines.slice(0, 18).join("\n");
+    };
+
+    const pharmacyRuntime = new OawRuntime({
+      manifest: pharmacyManifest,
+      network: pharmacyNetwork,
+      registry: pharmacyRegistry,
+      currentOrigin: window.location.origin,
+      onTrace: appendTrace,
+    });
+
+    const peers = new Map([["./pharmacy/caremesh_pharmacy.network.json", pharmacyRuntime]]);
+    const clinicRuntime = new OawRuntime({
+      manifest: clinicManifest,
+      network: clinicNetwork,
+      registry: clinicRegistry,
+      peers,
+      currentOrigin: window.location.origin,
+      onTrace: appendTrace,
+      onConfirmAction: ({ actionName, args }) =>
+        askModalConsent({
+          kind: "action",
+          title: `Confirm website_${actionName}?`,
+          desc: "This site action is marked effect: 'irreversible'. The runtime blocks execution until you approve.",
+          details: JSON.stringify(args, null, 2),
+        }),
+      onConfirmPeerCall: ({ peerUrl, origin, preview, redactedTypes }) =>
+        askModalConsent({
+          kind: "peer",
+          title: "Send Sanitized Request to CareMesh Community Pharmacy?",
+          desc: `Origin (${origin}) is verified in allowed_peers. Peer receives ONLY the anonymized request text (<=140 chars preview) — never your chat history, BYOK key, or sly_data.`,
+          details: `Target Network: ${peerUrl}\nPreview: "${preview}"`,
+          redactions: redactedTypes,
+        }),
+    });
+
+    function renderCruseComponent(comp) {
+      if (comp.kind === "table") {
+        const thead = (comp.columns || []).map((c) => `<th>${c}</th>`).join("");
+        const tbody = (comp.rows || []).map((r) => `<tr>${r.map((cell) => `<td>${cell}</td>`).join("")}</tr>`).join("");
+        return `<div class="cruse-block"><div class="cruse-title">${comp.title || "Table"}</div><table><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table></div>`;
+      }
+      if (comp.kind === "info") {
+        const cells = Object.entries(comp.fields || {})
+          .map(([k, v]) => `<div class="info-cell"><label>${k}</label><strong>${v}</strong></div>`)
+          .join("");
+        return `<div class="cruse-block"><div class="cruse-title">${comp.title || "Details"}</div><div class="info-grid">${cells}</div></div>`;
+      }
+      if (comp.kind === "chart") {
+        const vals = comp.series?.[0]?.values || [];
+        const max = Math.max(1, ...vals);
+        const bars = vals
+          .map((v, idx) => {
+            const h = Math.round((v / max) * 95);
+            const x = 35 + idx * 125;
+            const y = 115 - h;
+            const lbl = (comp.labels?.[idx] || "").slice(0, 14);
+            return `<rect x="${x}" y="${y}" width="64" height="${h}" rx="6" fill="#34d399" opacity="0.88" />
+                    <text x="${x + 32}" y="${y - 6}" text-anchor="middle" fill="#f0fdf4" font-size="12" font-weight="700">$${v}</text>
+                    <text x="${x + 32}" y="136" text-anchor="middle" fill="#94a3b8" font-size="10">${lbl}</text>`;
+          })
+          .join("");
+        return `<div class="cruse-block"><div class="cruse-title">${comp.title || "Chart"}</div><svg viewBox="0 0 540 150" style="width:100%;max-width:540px;display:block;background:#051015;border-radius:8px;padding:6px;">${bars}</svg></div>`;
+      }
+      if (comp.kind === "choice") {
+        const btns = (comp.options || [])
+          .map((o) => `<button class="chip" onclick="askSample('${o.value.replace(/'/g, "\\'")}')">${o.title}</button>`)
+          .join("");
+        return `<div class="cruse-block"><div class="cruse-title">${comp.title || "Options"}</div><div class="chips" style="margin:0">${btns}</div></div>`;
+      }
+      return "";
+    }
+
+    function appendMessage(role, text, cruse = []) {
+      const box = document.getElementById("chatBox");
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      const body = document.createElement("div");
+      body.textContent = text;
+      div.appendChild(body);
+      if (cruse && cruse.length) {
+        const extra = document.createElement("div");
+        extra.innerHTML = cruse.map(renderCruseComponent).join("");
+        div.appendChild(extra);
+      }
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    window.sendChat = async function sendChat() {
+      const inp = document.getElementById("chatInput");
+      const q = inp.value.trim();
+      if (!q) return;
+      inp.value = "";
+      appendMessage("user", q);
+      const reply = await clinicRuntime.runTurn(q);
+      appendMessage("agent", reply.text, reply.cruse || []);
+    };
+
+    window.askSample = async function askSample(q) {
+      document.getElementById("chatInput").value = q;
+      await sendChat();
+    };
+
+    window.manualBook = async function manualBook() {
+      const full = document.getElementById("fPatient").value.trim();
+      const parts = full.split(/\s+/);
+      const res = await clinicRuntime.invokeAction("book_appointment", {
+        providerId: document.getElementById("fProvider").value,
+        patientName: full,
+        lastName: parts[parts.length - 1] || full,
+        date: document.getElementById("fDate").value,
+        time: document.getElementById("fTime").value,
+        reason: document.getElementById("fReason").value,
+      });
+      appendMessage("agent", res.ok ? `Manual form reservation confirmed: <strong>${res.booking.code}</strong>` : res.reason);
+    };
+
+    window.openByokModal = function openByokModal() { document.getElementById("byokModal").classList.add("open"); };
+    window.closeByokModal = function closeByokModal() { document.getElementById("byokModal").classList.remove("open"); };
+    window.saveByokModal = function saveByokModal() {
+      const mode = document.getElementById("bMode").value;
+      const baseUrl = document.getElementById("bUrl").value;
+      const model = document.getElementById("bModel").value;
+      const apiKey = document.getElementById("bKey").value;
+      if (apiKey) sessionStorage.setItem("caremesh_byok_key", apiKey);
+      else sessionStorage.removeItem("caremesh_byok_key");
+      clinicRuntime.setByokConfig({ mode, baseUrl, model, apiKey });
+      document.getElementById("llmModeLabel").textContent = mode === "byok" && apiKey ? `BYOK Live (${model})` : "Zero-Key Grounded Mode";
+      closeByokModal();
+    };
+
+    // Init UI state
+    document.getElementById("clinicHours").textContent = clinicBook.getState().clinic.hours;
+    document.getElementById("rosterBody").innerHTML = clinicBook.providers
+      .map((p) => `<tr><td><strong>${p.name}</strong></td><td>${p.specialty}</td><td>${p.languages.join(", ")}</td><td>${p.stepFree ? "Yes" : "No"}</td><td>$${p.selfPayUsd}</td></tr>`)
+      .join("");
+    document.getElementById("fProvider").innerHTML = clinicBook.providers
+      .map((p) => `<option value="${p.id}">${p.name} (${p.specialty})</option>`)
+      .join("");
+    renderAppointments();
+  </script>
+</body>
+</html>

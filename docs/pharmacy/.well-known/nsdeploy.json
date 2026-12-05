@@ -1,0 +1,13 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "caremesh_pharmacy",
+      "front_man": "pharmacy_pharmacist",
+      "aliases": ["caremesh_pharmacy", "pharmacy_pharmacist"],
+      "url": "caremesh_pharmacy"
+    }
+  ],
+  "imports": [],
+  "link_updates": { "mode": "browser-local" }
+}

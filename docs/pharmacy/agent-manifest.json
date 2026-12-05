@@ -1,0 +1,77 @@
+{
+  "spec_profile": "worldwide-agentic-web-mvp/0.3",
+  "brand": "CareMesh Community Pharmacy (Peer Open Agentic Site)",
+  "networks": [
+    {
+      "name": "caremesh_pharmacy",
+      "front_man": "pharmacy_pharmacist",
+      "hocon": "./caremesh_pharmacy.network.json",
+      "description": "Check live medication stock, generic vs brand transparent cash pricing, drug interaction screening, and consent-gated prescription pickup holds.",
+      "tags": [
+        "pharmacy",
+        "peer-agent-site",
+        "open-agentic-web",
+        "mvp-0.3"
+      ],
+      "sample_queries": [
+        "Do you have generic Amoxicillin 500mg in stock and what is the cash price?",
+        "Compare cash price of brand vs generic Albuterol Inhaler and Metformin",
+        "Are there any interactions between Lisinopril and Ibuprofen?",
+        "Reserve 1 prescription of generic Amoxicillin 500mg for pickup"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1",
+    "zero_key_fallback": true
+  },
+  "allowed_peers": [
+    "https://briantrivo.github.io",
+    "http://127.0.0.1:8795",
+    "http://localhost:8795"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "redact_sly_data": true,
+    "note": "Accepts non-PII medication stock and interaction queries from CareMesh Community Clinic."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "caremesh_pharmacy",
+    "front_man": "pharmacy_pharmacist",
+    "available": false,
+    "reason": "Pure static bundle; executed in visitor browser."
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "caremesh_pharmacy",
+        "front_man": "pharmacy_pharmacist",
+        "aliases": ["caremesh_pharmacy", "pharmacy_pharmacist"],
+        "url": "caremesh_pharmacy"
+      }
+    ],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": [
+      "get_pharmacy_state",
+      "check_medication_stock",
+      "check_drug_interactions",
+      "reserve_pickup"
+    ]
+  }
+}

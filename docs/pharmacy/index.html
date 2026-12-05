@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.otari.ai https://api.openai.com https://openrouter.ai https://briantrivo.github.io http://127.0.0.1:* http://localhost:*;" />
+  <title>CareMesh Community Pharmacy — Open Agentic Peer Site</title>
+  <style>
+    :root { --bg:#061318; --panel:#0c2027; --border:#1b4552; --accent:#2dd4bf; --info:#38bdf8; --text:#ecfeff; --muted:#94a3b8; --mono:"Cascadia Code",Consolas,monospace; --sans:"Segoe UI",system-ui,sans-serif; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:radial-gradient(circle at top left,#0b2f38,var(--bg) 55%); color:var(--text); font-family:var(--sans); min-height:100vh; }
+    header { padding:16px 26px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:rgba(6,19,24,.9); }
+    .wrap { max-width:1100px; margin:0 auto; padding:24px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:18px; }
+    .pill { padding:5px 11px; border-radius:999px; font-size:12px; font-weight:600; border:1px solid var(--border); color:var(--accent); background:#082d2d; text-decoration:none; }
+    table { width:100%; border-collapse:collapse; font-size:13.5px; }
+    th,td { text-align:left; padding:10px; border-bottom:1px solid var(--border); }
+    th { color:var(--muted); font-size:11.5px; text-transform:uppercase; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; }
+    input { flex:1; min-width:260px; background:#07151b; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-size:13.5px; }
+    button { padding:10px 16px; border-radius:8px; border:1px solid #14b8a6; background:#0d9488; color:#fff; font-weight:600; cursor:pointer; }
+    pre { background:#061116; border:1px solid var(--border); border-radius:10px; padding:12px; font-family:var(--mono); font-size:12px; overflow:auto; color:#cbd5e1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <strong style="font-size:18px;">CareMesh Community Pharmacy</strong>
+      <div style="font-size:12px;color:var(--muted);">Standalone Open Agentic Peer Site (MVP Profile 0.3) &mdash; De-identified Stock &amp; Cash Pricing</div>
+    </div>
+    <div class="row">
+      <a class="pill" href="../index.html">&larr; Back to CareMesh Clinic Portal</a>
+      <a class="pill" href="./agent-manifest.json" target="_blank">agent-manifest.json</a>
+      <a class="pill" href="./caremesh_pharmacy.network.json" target="_blank">network.json</a>
+    </div>
+  </header>
+  <div class="wrap">
+    <div class="card">
+      <h2 style="margin-top:0;font-size:17px;">Live Formulary Inventory (Non-PII Peer Data)</h2>
+      <table>
+        <thead><tr><th>Medication</th><th>Generic</th><th>In Stock</th><th>Generic Cash</th><th>Brand Cash</th></tr></thead>
+        <tbody id="invBody"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0;font-size:17px;">Ask Pharmacy Agent Directly</h2>
+      <div class="row">
+        <input id="pq" value="Do you have generic Amoxicillin 500mg in stock?" />
+        <button onclick="askPharm()">Run Peer Agent</button>
+      </div>
+      <pre id="pOut" style="margin-top:12px;">Click "Run Peer Agent" to execute website_check_medication_stock in-browser.</pre>
+    </div>
+  </div>
+  <script type="module">
+    import { PharmacyDesk } from "./js/pharmacy-data.js";
+    import { registerActions } from "./site-actions.js";
+    import { ActionRegistry, OawRuntime } from "../runtime/oaw-runtime.js";
+
+    const desk = new PharmacyDesk();
+    document.getElementById("invBody").innerHTML = desk.inventory
+      .map((m) => `<tr><td><strong>${m.name}</strong></td><td>${m.genericName}</td><td>${m.inStockQty}</td><td style="color:var(--accent);font-weight:700">$${m.genericCashUsd}</td><td style="color:var(--muted)">$${m.brandCashUsd}</td></tr>`)
+      .join("");
+
+    const [manifest, network] = await Promise.all([
+      fetch("./agent-manifest.json").then((r) => r.json()),
+      fetch("./caremesh_pharmacy.network.json").then((r) => r.json()),
+    ]);
+    const registry = new ActionRegistry();
+    registerActions(registry, desk);
+    const runtime = new OawRuntime({
+      manifest,
+      network,
+      registry,
+      currentOrigin: window.location.origin,
+      onConfirmAction: async ({ actionName, args }) => window.confirm(`Confirm irreversible action ${actionName}?\n${JSON.stringify(args)}`),
+    });
+
+    window.askPharm = async function askPharm() {
+      const q = document.getElementById("pq").value;
+      const res = await runtime.runTurn(q, { isPeerPharmacy: true });
+      document.getElementById("pOut").textContent = JSON.stringify(res, null, 2);
+    };
+  </script>
+</body>
+</html>

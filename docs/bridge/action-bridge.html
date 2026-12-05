@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>CareMesh Action Bridge (Open Agentic Web MVP 0.3)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #071418; color: #e2e8f0; padding: 24px; }
+    .box { max-width: 680px; margin: 0 auto; background: #0d2228; border: 1px solid #1e4b56; border-radius: 12px; padding: 20px; }
+    code { color: #34d399; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>CareMesh Open Agentic Web — Origin-Checked Action Bridge</h2>
+    <p>This bridge validates calling origins against <code>allowed_peers</code> in <code>agent-manifest.json</code> and requires explicit visitor consent before running any <code>irreversible</code> site action.</p>
+    <pre id="bridgeLog">Standing by for verified postMessage action requests...</pre>
+  </div>
+  <script type="module">
+    const ALLOWED = new Set(["https://briantrivo.github.io", "http://127.0.0.1:8795", "http://localhost:8795", window.location.origin]);
+    window.addEventListener("message", (event) => {
+      if (!ALLOWED.has(event.origin)) {
+        document.getElementById("bridgeLog").textContent = "BLOCKED untrusted origin: " + event.origin;
+        return;
+      }
+      document.getElementById("bridgeLog").textContent = "Verified origin " + event.origin + ": " + JSON.stringify(event.data);
+    });
+  </script>
+</body>
+</html>

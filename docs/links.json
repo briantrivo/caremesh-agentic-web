@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "networks": {
+    "caremesh_clinic": {
+      "caremesh_pharmacy": "./pharmacy/caremesh_pharmacy.network.json"
+    }
+  }
+}

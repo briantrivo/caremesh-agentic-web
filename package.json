@@ -1,0 +1,11 @@
+{
+  "name": "caremesh-open-agentic-web",
+  "version": "1.0.0",
+  "description": "CareMesh Open Agentic Clinic & Pharmacy Mesh — Conforming static multi-agent web application built for the Open Agentic Web Challenge (MVP Profile 0.3).",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/dev_server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "license": "MIT"
+}

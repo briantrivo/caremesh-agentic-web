@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "caremesh_pharmacy",
+  "front_man": "pharmacy_pharmacist",
+  "available": false,
+  "reason": "Pure static bundle; executed in visitor browser."
+}
