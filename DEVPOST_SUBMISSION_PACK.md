@@ -8,7 +8,7 @@
 - **Public Agent-Network JSON URL:** `https://briantrivo.github.io/caremesh-agentic-web/caremesh_clinic.network.json`
 - **Public Agent-Manifest JSON URL:** `https://briantrivo.github.io/caremesh-agentic-web/agent-manifest.json`
 - **GitHub Repository:** `https://github.com/briantrivo/caremesh-agentic-web`
-- **Demo Video (< 2 min):** Upload `demo/caremesh_oaw_demo_1080p.mp4` to YouTube (`Public`) and paste the URL in Devpost.
+- **Demo Video (< 2 min):** `https://youtu.be/Jd5HEnvbsQE` (1:17 1080p narrated live demo, Public)
 
 ## Copy-Paste Project Story (Devpost)
 

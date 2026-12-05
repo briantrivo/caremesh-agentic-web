@@ -4,8 +4,11 @@
 
 [![Live Website](https://img.shields.io/badge/Live_Open_Agentic_Site-GitHub_Pages-10b981?style=for-the-badge)](https://briantrivo.github.io/caremesh-agentic-web/)
 [![Peer Pharmacy](https://img.shields.io/badge/Linked_Peer_Site-CareMesh_Pharmacy-38bdf8?style=for-the-badge)](https://briantrivo.github.io/caremesh-agentic-web/pharmacy/)
+[![Demo Video](https://img.shields.io/badge/Demo_Video-YouTube_1080p-ef4444?style=for-the-badge)](https://youtu.be/Jd5HEnvbsQE)
 [![Tests](https://img.shields.io/badge/Conformance_Tests-12%2F12_PASS-34d399?style=for-the-badge)](#conformance-testing)
 [![License](https://img.shields.io/badge/License-MIT-94a3b8?style=for-the-badge)](LICENSE)
+
+- **Watch 1080p Narrated Demo (1:17):** [https://youtu.be/Jd5HEnvbsQE](https://youtu.be/Jd5HEnvbsQE)
 
 ---
 
